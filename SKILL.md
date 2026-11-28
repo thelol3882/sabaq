@@ -1,6 +1,6 @@
 ---
 name: "sabaq"
-description: "Turn course materials (lecture PDFs, readings, exam topics) into a desktop study app: lessons with figures plus retrieval-practice quizzes, review queue and mixed exam practice, progress in localStorage. Next.js template with plug-in blocks, question types and diagram kit, built in parallel by agents."
+description: "Turn course materials (lecture PDFs, readings, exam topics) into a desktop study app with lessons, figures, videos, an AI tutor, retrieval-practice quizzes and review, built from the sabaq repo template."
 ---
 
 # sabaq: course materials → study app
@@ -103,6 +103,7 @@ New building blocks go into `template/`, never into a single course, so every fu
 - document it in CONTENT_GUIDE.md
 - run `npm run check && npm run build`
 - check that every example still builds and its figures look right (`scripts/init-course.sh /tmp/t --example <name>`, then `npm run shots`)
+- never commit a real course's content (lecture-derived modules, KB files, personal progress) to the repo: examples stay generic
 - commit in the repo owner's style: lowercase `scope: what it does`, no body, no trailer lines
 
 ## Pitfalls already solved (don't reintroduce)
