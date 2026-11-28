@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens — calm, light, low-strain.
+ * Colour belongs on actions, state and rewards; reading surfaces stay neutral.
+ * Body text is dark grey (not pure black) to avoid harsh contrast while staying well above 4.5:1.
+ */
+@theme {
+  --color-canvas: #f6f7f4;
+  --color-surface: #ffffff;
+  --color-subtle: #f0f2ee;
+  --color-line: #e2e6e1;
+  --color-line-strong: #cdd3cc;
+
+  --color-ink: #1e2a2b;
+  --color-ink-soft: #4a5859;
+  --color-ink-faint: #75817f;
+
+  --color-brand: #2f6f69;
+  --color-brand-strong: #245a55;
+  --color-brand-soft: #e5f0ee;
+
+  --color-good: #2e7d4f;
+  --color-good-soft: #e8f4ec;
+  --color-bad: #b5473f;
+  --color-bad-soft: #f9eae8;
+  --color-warn: #8a5f10;
+  --color-warn-soft: #fbf3e2;
+  --color-info: #3f5f8a;
+  --color-info-soft: #eaf0f7;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+
+  --radius-card: 14px;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Desktop-only app: keep a sane minimum layout width. */
+body {
+  min-width: 1100px;
+}
+
+::selection {
+  background: var(--color-brand-soft);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Visual-kit SVGs read these so figures match the theme. */
+.figure {
+  --fig-ink: var(--color-ink);
+  --fig-soft: var(--color-ink-soft);
+  --fig-faint: var(--color-ink-faint);
+  --fig-line: var(--color-line-strong);
+  --fig-brand: var(--color-brand);
+  --fig-brand-soft: var(--color-brand-soft);
+  --fig-warn: #c08a2c;
+  --fig-warn-soft: var(--color-warn-soft);
+  --fig-info: var(--color-info);
+  --fig-info-soft: var(--color-info-soft);
+  --fig-good: var(--color-good);
+  --fig-good-soft: var(--color-good-soft);
+  --fig-bad: var(--color-bad);
+  --fig-bad-soft: var(--color-bad-soft);
+}

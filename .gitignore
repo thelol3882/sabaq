@@ -1,0 +1,6 @@
+node_modules
+.next
+out
+shots
+*.tsbuildinfo
+template/src/content/modules.generated.ts

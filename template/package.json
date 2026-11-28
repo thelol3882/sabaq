@@ -1,0 +1,36 @@
+{
+  "name": "sabaq-course",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gen": "tsx scripts/gen-registry.ts",
+    "predev": "npm run gen",
+    "dev": "next dev",
+    "prebuild": "npm run gen",
+    "build": "next build",
+    "start": "serve out -l 3000 --no-clipboard",
+    "new-module": "tsx scripts/new-module.ts",
+    "typecheck": "tsc --noEmit",
+    "validate": "tsx --tsconfig tsconfig.scripts.json scripts/validate-content.ts",
+    "check": "npm run gen && npm run typecheck && npm run validate",
+    "shots": "python3 scripts/shoot-figures.py",
+    "app": "npm run build && serve out -l 3000 --no-clipboard"
+  },
+  "dependencies": {
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "serve": "^14.2.4"
+  }
+}
