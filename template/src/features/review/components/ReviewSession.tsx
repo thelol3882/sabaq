@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { allQuestions } from "@/content/registry";
+import { allQuestionRefsNow } from "@/features/ai/lib/generated";
 import { progressStore } from "@/features/progress/lib/progress-store";
 import { useHydrated, weakQuestions } from "@/features/progress/hooks";
 import { shuffle } from "@/shared/lib/shuffle";
@@ -13,7 +14,7 @@ import type { QuestionRef } from "@/content/schema";
 export function ReviewSession() {
   const hydrated = useHydrated();
   if (!hydrated) return null;
-  return <Frozen pick={() => weakQuestions(progressStore.getSnapshot(), allQuestions())} title="Review weak spots" />;
+  return <Frozen pick={() => weakQuestions(progressStore.getSnapshot(), allQuestionRefsNow())} title="Review weak spots" />;
 }
 
 /** Mixed practice across all ready modules, like the real exam. */

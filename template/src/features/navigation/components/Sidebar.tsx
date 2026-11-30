@@ -3,10 +3,11 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { modules, allQuestions } from "@/content/registry";
+import { modules } from "@/content/registry";
 import { useProgress, useHydrated, weakQuestions, moduleCompletion } from "@/features/progress/hooks";
 import { setSidebarOpen, useSidebarOpen } from "../lib/sidebar-state";
 import { useTutorHistory } from "@/features/ai";
+import { useAllQuestionRefs } from "@/features/ai/lib/generated";
 import { cn } from "@/shared/lib/cn";
 import { course } from "@/course.config";
 
@@ -30,7 +31,8 @@ export function Sidebar() {
   const state = useProgress();
   const hydrated = useHydrated();
   const open = useSidebarOpen();
-  const weak = hydrated ? weakQuestions(state, allQuestions()).length : 0;
+  const refs = useAllQuestionRefs();
+  const weak = hydrated ? weakQuestions(state, refs).length : 0;
   const tutorStore = useTutorHistory();
   const tutorCount = hydrated ? Object.keys(tutorStore).length : 0;
 

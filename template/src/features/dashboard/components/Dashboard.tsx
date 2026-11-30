@@ -11,11 +11,13 @@ import { Button, ButtonLink } from "@/shared/ui/Button";
 import { ProgressBar } from "@/shared/ui/ProgressBar";
 import { course } from "@/course.config";
 import { AiSettingsForm, useAiSettings } from "@/features/ai";
+import { useAllQuestionRefs } from "@/features/ai/lib/generated";
 
 export function Dashboard() {
   const state = useProgress();
   const hydrated = useHydrated();
-  const weak = hydrated ? weakQuestions(state, allQuestions()).length : 0;
+  const refs = useAllQuestionRefs();
+  const weak = hydrated ? weakQuestions(state, refs).length : 0;
   const ready = modules.filter((m) => m.status === "ready");
   const totalSections = ready.reduce((n, m) => n + m.sections.length, 0);
   const readSections = hydrated ? ready.reduce((n, m) => n + moduleCompletion(state, m).sectionsRead, 0) : 0;

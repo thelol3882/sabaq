@@ -118,9 +118,12 @@ export function LessonView({ moduleId }: { moduleId: string }) {
           <p className="mt-1 text-[15.5px] text-ink-soft">
             {m.quiz.length} questions in the exam formats. Each answer comes with an explanation and the trap to avoid.
           </p>
-          <ButtonLink href={`/modules/${m.id}/quiz/`} className="mt-4">
-            Start the quiz →
-          </ButtonLink>
+          <div className="mt-4 flex gap-3">
+            <ButtonLink href={`/modules/${m.id}/quiz/`}>Start the quiz →</ButtonLink>
+            <ButtonLink href={`/modules/${m.id}/ai/`} variant="secondary">
+              ✦ New AI quiz
+            </ButtonLink>
+          </div>
         </div>
       </article>
 

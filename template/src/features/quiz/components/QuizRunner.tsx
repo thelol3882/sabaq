@@ -12,6 +12,7 @@ import { ProgressBar } from "@/shared/ui/ProgressBar";
 import { RichText } from "@/shared/ui/RichText";
 import { cn } from "@/shared/lib/cn";
 import { AskButton, AskPanel, questionContext, questionPrompts, questionThreadId } from "@/features/ai";
+import { generatedStore } from "@/features/ai/lib/generated";
 
 type Phase = "answer" | "selfcheck" | "feedback" | "done";
 
@@ -27,6 +28,10 @@ interface Props {
   backHref: string;
   /** Show which module each question comes from (review / mixed practice). */
   showModule?: boolean;
+  /** When set, Exit / Back call this instead of navigating to backHref. */
+  onExit?: () => void;
+  /** Adds a "✦ More questions (AI)" action to the summary. */
+  moreHref?: string;
 }
 
 const fresh = (items: QuestionRef[]): Item[] => shuffle(items).map((i) => ({ ...i, retry: false }));
@@ -40,7 +45,7 @@ const plugin = (item: Item) => getQuestionPlugin(item.question.type);
  * explanation + trap → missed questions come back once at the end ("second chance").
  * Score counts first attempts only.
  */
-export function QuizRunner({ items, scoreModuleId, title, backHref, showModule }: Props) {
+export function QuizRunner({ items, scoreModuleId, title, backHref, showModule, onExit, moreHref }: Props) {
   const [queue, setQueue] = useState<Item[]>(() => fresh(items));
   const [idx, setIdx] = useState(0);
   const [phase, setPhase] = useState<Phase>(items.length ? "answer" : "done");
@@ -50,6 +55,7 @@ export function QuizRunner({ items, scoreModuleId, title, backHref, showModule }
   const [lastCorrect, setLastCorrect] = useState(false);
   const [firstTry, setFirstTry] = useState<Record<string, boolean>>({});
   const [asking, setAsking] = useState(false);
+  const [flagged, setFlagged] = useState<Record<string, true>>({});
 
   const current = queue[idx];
   const total = items.length;
@@ -136,7 +142,9 @@ export function QuizRunner({ items, scoreModuleId, title, backHref, showModule }
         score={score}
         missed={missed}
         backHref={backHref}
-        onRestart={() => start(items)}
+        onExit={onExit}
+        moreHref={moreHref}
+        onRestart={() => start(items.filter((i) => !flagged[i.question.id]))}
         onRetryMissed={missed.length ? () => start(missed) : undefined}
       />
     );
@@ -157,9 +165,15 @@ export function QuizRunner({ items, scoreModuleId, title, backHref, showModule }
           </p>
           <ProgressBar value={total ? answeredCount / total : 0} className="mt-2" />
         </div>
-        <ButtonLink href={backHref} variant="ghost">
-          Exit
-        </ButtonLink>
+        {onExit ? (
+          <Button variant="ghost" onClick={onExit}>
+            Exit
+          </Button>
+        ) : (
+          <ButtonLink href={backHref} variant="ghost">
+            Exit
+          </ButtonLink>
+        )}
       </div>
 
       <div className="rounded-2xl border border-line bg-surface px-8 py-7">
@@ -167,6 +181,7 @@ export function QuizRunner({ items, scoreModuleId, title, backHref, showModule }
           <Badge tone="neutral">{p.label}</Badge>
           {current.retry && <Badge tone="warn">Second chance</Badge>}
           {q.tags?.includes("weak-spot") && <Badge tone="bad">Your weak spot</Badge>}
+          {q.tags?.includes("ai") && <Badge tone="brand">✦ AI-generated</Badge>}
           {moduleTitle && <Badge tone="info">{moduleTitle}</Badge>}
         </div>
         <h2 className="mb-6 text-[20px] font-semibold leading-snug text-ink">
@@ -198,8 +213,25 @@ export function QuizRunner({ items, scoreModuleId, title, backHref, showModule }
                 <RichText text={q.trap} />
               </p>
             )}
-            <div className="mt-3 flex items-center justify-between">
-              <p className="text-xs text-ink-faint">Source: {q.ref}</p>
+            <div className="mt-3 flex items-center justify-between gap-3">
+              <p className="flex-1 text-xs text-ink-faint">Source: {q.ref}</p>
+              {q.tags?.includes("ai") &&
+                (flagged[q.id] ? (
+                  <span className="text-xs text-ink-faint">Removed. Thanks</span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      generatedStore.flag(q.id);
+                      setFlagged((f) => ({ ...f, [q.id]: true }));
+                      setQueue((qq) => qq.filter((it, k) => k <= idx || it.question.id !== q.id));
+                    }}
+                    title="This AI question is wrong or unclear: remove it from your sets and Review"
+                    className="rounded-full px-2.5 py-1 text-[12.5px] text-ink-faint hover:bg-surface hover:text-bad"
+                  >
+                    Flag as wrong
+                  </button>
+                ))}
               <AskButton label={lastCorrect ? "Ask why" : "Why was I wrong?"} active={asking} onClick={() => setAsking((a) => !a)} />
             </div>
           </div>
@@ -238,6 +270,8 @@ function Summary({
   score,
   missed,
   backHref,
+  onExit,
+  moreHref,
   onRestart,
   onRetryMissed,
 }: {
@@ -246,9 +280,20 @@ function Summary({
   score: number;
   missed: QuestionRef[];
   backHref: string;
+  onExit?: () => void;
+  moreHref?: string;
   onRestart: () => void;
   onRetryMissed?: () => void;
 }) {
+  const back = onExit ? (
+    <Button variant="ghost" onClick={onExit}>
+      Back
+    </Button>
+  ) : (
+    <ButtonLink href={backHref} variant="ghost">
+      Back
+    </ButtonLink>
+  );
   if (!total) {
     return (
       <div className="mx-auto max-w-[760px] rounded-2xl border border-line bg-surface px-8 py-10 text-center">
@@ -275,9 +320,12 @@ function Summary({
           <Button variant="secondary" onClick={onRestart}>
             Take again
           </Button>
-          <ButtonLink href={backHref} variant="ghost">
-            Back
-          </ButtonLink>
+          {moreHref && (
+            <ButtonLink href={moreHref} variant="secondary">
+              ✦ More questions (AI)
+            </ButtonLink>
+          )}
+          {back}
         </div>
       </div>
 

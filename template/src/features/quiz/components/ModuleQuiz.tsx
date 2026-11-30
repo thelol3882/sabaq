@@ -15,6 +15,7 @@ export function ModuleQuiz({ moduleId }: { moduleId: string }) {
       scoreModuleId={m.id}
       title={m.title}
       backHref={`/modules/${m.id}/`}
+      moreHref={`/modules/${m.id}/ai/`}
     />
   );
 }
