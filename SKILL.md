@@ -21,7 +21,7 @@ Everything else is shared building blocks:
 | `template/src/questions/` | question types: mc, select, tf, match, fill, short, order, calc, spot |
 | `template/src/visual-kit/` | data-driven SVG figures: Timeline, BarChart, Flow, Tree (+ attack-tree gates), SequenceDiagram, Layers, RiskMatrix, Diagram |
 | `template/src/media/` | the study video player (clip, chapters, speed) for YouTube or local files |
-| `template/src/features/ai/` | ✦ AI tutor on every block, section and quiz answer, using the learner's own Claude API key |
+| `template/src/features/ai/` | ✦ AI tutor on every block, section and quiz answer, saved tutor history, and AI-generated quizzes per module, using the learner's own Claude API key |
 | `template/src/content/modules/00-how-to-study/` | demo module with the core blocks and question types; the reference for authors (the examples show the rest) |
 | `template/CONTENT_GUIDE.md`, `ARCHITECTURE.md` | what content agents read; how to extend |
 | `references/` | KB spec, agent brief templates, learning-design principles |
