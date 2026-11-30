@@ -2,5 +2,8 @@
 export { AskPanel } from "./components/AskPanel";
 export { AskButton } from "./components/AskButton";
 export { AiSettingsForm } from "./components/AiSettingsForm";
-export { blockContext, sectionContext, questionContext, blockPrompts, questionPrompts } from "./lib/context";
+export { blockContext, sectionContext, questionContext, blockPrompts, questionPrompts, blockTitle } from "./lib/context";
+export { useTutorHistory, tutorHistory, blockThreadId, sectionThreadId, questionThreadId, type TutorThread } from "./lib/history";
+export { TutorHistory } from "./components/TutorHistory";
+export { Markdown } from "./components/Markdown";
 export { useAiSettings } from "./lib/settings";

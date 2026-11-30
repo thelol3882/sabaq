@@ -4,7 +4,7 @@ Next.js App Router, static export (`out/`, no server), React 19, Tailwind v4 and
 
 ```
 src/
-  app/                  thin routes: /, /modules/[id], /modules/[id]/quiz, /review, /practice
+  app/                  thin routes: /, /modules/[id], /modules/[id]/quiz, /review, /practice, /tutor
   course.config.ts      course name, storage key, quiz rules           ← per course
   content/
     schema.ts           LessonSection, StudyModule (composes Block + Question)
@@ -67,7 +67,7 @@ Dependency direction: `app → features → (content, blocks, questions, visual-
 `src/media/engines.ts` defines `VideoEngine` (play, pause, seek, time, duration, setRate, playing, destroy). Implement it for the new source (Vimeo, HLS…), select it in `VideoPlayer`, and add a field to the `video` block. The control bar, chapters and clip logic stay as they are.
 
 ### AI tutor
-`features/ai/` is self-contained. `lib/context.ts` turns blocks and questions into text (functions such as figure components are dropped), builds the system prompt from `course.config.ts → ai`, and defines the quick prompts. `lib/claude.ts` is a fetch-based streaming client. To put the tutor somewhere new, render `<AskPanel title context prompts onClose />` and mark any page-level key handlers to ignore events from `[data-ai-panel]`.
+`features/ai/` is self-contained. `lib/context.ts` turns blocks and questions into text (functions such as figure components are dropped), builds the system prompt from `course.config.ts → ai`, and defines the quick prompts. `lib/claude.ts` is a fetch-based streaming client. `lib/history.ts` saves one thread per anchor (block, section or quiz question) in localStorage under `<storageKey>.tutor`, capped at 300 threads; `/tutor` lists them. To put the tutor somewhere new, render `<AskPanel title context prompts onClose />` and mark any page-level key handlers to ignore events from `[data-ai-panel]`.
 
 ### New page or feature
 Add it under `src/features/<name>/`, with a thin route in `src/app/` and a sidebar link in `features/navigation`.

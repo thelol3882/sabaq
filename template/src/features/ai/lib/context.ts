@@ -22,6 +22,18 @@ export function toText(value: unknown, depth = 0): string {
   return "";
 }
 
+/** Short human title for a block, used to name tutor threads. */
+export function blockTitle(block: Block): string {
+  const b = block as unknown as Record<string, unknown>;
+  const raw =
+    (typeof b.title === "string" && b.title) ||
+    (typeof b.text === "string" && b.text) ||
+    toText(block).split("\n").find((l) => l.trim() && !l.startsWith("kind:")) ||
+    block.kind;
+  const clean = String(raw).replace(/\*\*/g, "").replace(/^\s*-\s*/, "").replace(/^\w+:\s*/, "");
+  return clean.length > 90 ? clean.slice(0, 87) + "…" : clean;
+}
+
 export function systemPrompt(): string {
   const a = aiConfig;
   return [

@@ -26,7 +26,7 @@ Next.js static app  ──  read  →  quiz  →  feedback  →  review until 2-
 | **Learning loop** | instant feedback with the trap explained · second chance at the end · Review until right twice in a row · mixed practice across modules |
 | **Figures** | diagram kit: Timeline, BarChart, Flow, Tree / attack tree, SequenceDiagram, Layers, RiskMatrix, Diagram, plus one-off SVG per module |
 | **Video** | own player for YouTube or local files: play only the useful clip, chapters with notes, speed, ±10 s |
-| **AI tutor** | ✦ on any block: explain it differently, an analogy from your world, simpler, an example, quiz me; "why was I wrong?" after answers. Streams from Claude with your own key |
+| **AI tutor** | ✦ on any block: explain it differently, an analogy from your world, simpler, an example, quiz me; "why was I wrong?" after answers. Threads are saved per course and listed in Tutor history. Streams from Claude with your own key |
 | **Progress** | localStorage, export/import, no server and no account |
 | **Keyboard** | 1–9 pick · Enter submit/continue |
 

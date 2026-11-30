@@ -9,7 +9,17 @@ import { Button, ButtonLink } from "@/shared/ui/Button";
 import { Badge } from "@/shared/ui/Badge";
 import { ProgressBar } from "@/shared/ui/ProgressBar";
 import { cn } from "@/shared/lib/cn";
-import { AskButton, AskPanel, blockContext, blockPrompts, sectionContext } from "@/features/ai";
+import {
+  AskButton,
+  AskPanel,
+  blockContext,
+  blockPrompts,
+  blockThreadId,
+  blockTitle,
+  sectionContext,
+  sectionThreadId,
+  useTutorHistory,
+} from "@/features/ai";
 
 /**
  * Client component. Receives only the module id (a string): modules contain React
@@ -23,6 +33,7 @@ export function LessonView({ moduleId }: { moduleId: string }) {
   const readCount = m.sections.filter((s) => read.has(s.id)).length;
   // which tutor panel is open: "sectionId:blockIndex" or "sectionId:section"
   const [asking, setAsking] = useState<string | null>(null);
+  const history = useTutorHistory();
   const toggle = (key: string) => setAsking((a) => (a === key ? null : key));
 
   return (
@@ -50,10 +61,12 @@ export function LessonView({ moduleId }: { moduleId: string }) {
                 <div className="space-y-6">
                   {s.blocks.map((b, j) => {
                     const key = `${s.id}:${j}`;
+                    const tid = blockThreadId(m.id, s.id, j);
+                    const domId = `${s.id}--b${j}`;
                     return (
-                      <div key={j} className="group relative">
+                      <div key={j} id={domId} className="group relative scroll-mt-8">
                         <div className="absolute -left-12 top-0 z-10">
-                          <AskButton iconOnly reveal active={asking === key} onClick={() => toggle(key)} />
+                          <AskButton iconOnly reveal marked={hydrated && !!history[tid]} active={asking === key} onClick={() => toggle(key)} />
                         </div>
                         <BlockRenderer block={b} />
                         {asking === key && (
@@ -63,6 +76,9 @@ export function LessonView({ moduleId }: { moduleId: string }) {
                             context={blockContext(m, s, b)}
                             prompts={blockPrompts()}
                             onClose={() => setAsking(null)}
+                            threadId={tid}
+                            threadTitle={blockTitle(b)}
+                            anchor={{ moduleId: m.id, sectionId: s.id, targetId: domId }}
                           />
                         )}
                       </div>
@@ -76,10 +92,15 @@ export function LessonView({ moduleId }: { moduleId: string }) {
                     context={sectionContext(m, s)}
                     prompts={blockPrompts()}
                     onClose={() => setAsking(null)}
+                    threadId={sectionThreadId(m.id, s.id)}
+                    threadTitle={`Section: ${s.title}`}
+                    anchor={{ moduleId: m.id, sectionId: s.id, targetId: s.id }}
                   />
                 )}
                 <div className="mt-6 flex items-center justify-end gap-3">
-                  <AskButton label="Not clear? Ask" active={asking === `${s.id}:section`} onClick={() => toggle(`${s.id}:section`)} />
+                  <AskButton
+                    label={hydrated && history[sectionThreadId(m.id, s.id)] ? "Your questions here" : "Not clear? Ask"}
+                    active={asking === `${s.id}:section`} onClick={() => toggle(`${s.id}:section`)} />
                   <Button
                     variant={done ? "ghost" : "secondary"}
                     onClick={() => progressStore.markSectionRead(m.id, s.id, !done)}

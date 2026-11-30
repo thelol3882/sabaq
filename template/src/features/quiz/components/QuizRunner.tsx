@@ -11,7 +11,7 @@ import { Badge } from "@/shared/ui/Badge";
 import { ProgressBar } from "@/shared/ui/ProgressBar";
 import { RichText } from "@/shared/ui/RichText";
 import { cn } from "@/shared/lib/cn";
-import { AskButton, AskPanel, questionContext, questionPrompts } from "@/features/ai";
+import { AskButton, AskPanel, questionContext, questionPrompts, questionThreadId } from "@/features/ai";
 
 type Phase = "answer" | "selfcheck" | "feedback" | "done";
 
@@ -211,6 +211,9 @@ export function QuizRunner({ items, scoreModuleId, title, backHref, showModule }
             context={questionContext(getModule(current.moduleId)?.title ?? current.moduleId, q, response, lastCorrect)}
             prompts={questionPrompts(lastCorrect)}
             onClose={() => setAsking(false)}
+            threadId={questionThreadId(current.moduleId, q.id)}
+            threadTitle={q.prompt.replace(/\*\*/g, "")}
+            anchor={{ moduleId: current.moduleId, questionId: q.id }}
           />
         )}
 

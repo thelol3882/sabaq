@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { modules, allQuestions } from "@/content/registry";
 import { useProgress, useHydrated, weakQuestions, moduleCompletion } from "@/features/progress/hooks";
 import { setSidebarOpen, useSidebarOpen } from "../lib/sidebar-state";
+import { useTutorHistory } from "@/features/ai";
 import { cn } from "@/shared/lib/cn";
 import { course } from "@/course.config";
 
@@ -14,6 +15,7 @@ const icons = {
   overview: <path d="M3 10.5 10 4l7 6.5M5 9v7h4v-4h2v4h4V9" />,
   review: <path d="M15.5 7A6 6 0 1 0 16 12M16 3.5V7h-3.5" />,
   practice: <path d="M3 6h3l7 8h4M3 14h3l2-2.3M13 6h4M15 4l2 2-2 2M15 12l2 2-2 2" />,
+  tutor: <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h9A1.5 1.5 0 0 1 16 5.5v6a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3h0A1.5 1.5 0 0 1 4 11.5zM8 8.5h4" />,
   collapse: <path d="M12 5 7 10l5 5M4 4v12" />,
   expand: <path d="M8 5l5 5-5 5M16 4v12" />,
 };
@@ -29,6 +31,8 @@ export function Sidebar() {
   const hydrated = useHydrated();
   const open = useSidebarOpen();
   const weak = hydrated ? weakQuestions(state, allQuestions()).length : 0;
+  const tutorStore = useTutorHistory();
+  const tutorCount = hydrated ? Object.keys(tutorStore).length : 0;
 
   // "[" toggles the sidebar, unless the user is typing.
   useEffect(() => {
@@ -43,7 +47,7 @@ export function Sidebar() {
 
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 
-  const navItem = (href: string, label: string, icon: keyof typeof icons, badge?: number) => {
+  const navItem = (href: string, label: string, icon: keyof typeof icons, badge?: number, tone: "bad" | "neutral" = "bad") => {
     const active = isActive(href);
     return (
       <Link
@@ -60,9 +64,9 @@ export function Sidebar() {
         {open && <span className="flex-1">{label}</span>}
         {!!badge &&
           (open ? (
-            <span className="rounded-md bg-bad-soft px-1.5 text-xs font-medium text-bad">{badge}</span>
+            <span className={cn("rounded-md px-1.5 text-xs font-medium", tone === "bad" ? "bg-bad-soft text-bad" : "bg-subtle text-ink-faint")}>{badge}</span>
           ) : (
-            <span className="absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full bg-bad px-1 text-center text-[10.5px] font-semibold leading-[18px] text-white">
+            <span className={cn("absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full px-1 text-center text-[10.5px] font-semibold leading-[18px]", tone === "bad" ? "bg-bad text-white" : "bg-line-strong text-ink")}>
               {badge}
             </span>
           ))}
@@ -100,6 +104,7 @@ export function Sidebar() {
         {navItem("/", "Overview", "overview")}
         {navItem("/review/", "Review weak spots", "review", weak)}
         {navItem("/practice/", "Mixed exam practice", "practice")}
+        {navItem("/tutor/", "Tutor history", "tutor", tutorCount, "neutral")}
       </nav>
 
       {open ? (

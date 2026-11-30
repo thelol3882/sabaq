@@ -7,12 +7,15 @@ import { useAiSettings } from "../lib/settings";
 import { streamClaude, type ChatMessage } from "../lib/claude";
 import { systemPrompt, type QuickPrompt } from "../lib/context";
 import { AiSettingsForm } from "./AiSettingsForm";
+import { tutorHistory, type ThreadAnchor } from "../lib/history";
 import { Markdown } from "./Markdown";
 
 /**
  * Inline tutor thread about one piece of content. `context` is the material the
  * question is about; it is sent with the first message only and kept in the thread.
  * Marked with data-ai-panel so page-level keyboard shortcuts ignore typing here.
+ * The thread is saved to the course's tutor history under `threadId`, so reopening
+ * the panel on the same block/question continues the conversation.
  */
 export function AskPanel({
   title,
@@ -20,16 +23,24 @@ export function AskPanel({
   prompts,
   onClose,
   className,
+  threadId,
+  threadTitle,
+  anchor,
 }: {
   title: string;
   context: string;
   prompts: QuickPrompt[];
   onClose: () => void;
   className?: string;
+  threadId: string;
+  /** what this thread is about, shown in Tutor history */
+  threadTitle: string;
+  anchor: ThreadAnchor;
 }) {
   const settings = useAiSettings();
-  const [thread, setThread] = useState<ChatMessage[]>([]);
-  const [shown, setShown] = useState<string[]>([]); // what the user sees as their messages
+  const saved = tutorHistory.get(threadId);
+  const [thread, setThread] = useState<ChatMessage[]>(() => saved?.messages ?? []);
+  const [shown, setShown] = useState<string[]>(() => saved?.shown ?? []); // what the user sees as their messages
   const [draft, setDraft] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -52,6 +63,22 @@ export function AskPanel({
     setDraft("");
     setStreaming(true);
     abort.current = new AbortController();
+    const shownNext = [...shown, label ?? text];
+    let reply = "";
+    const persist = () => {
+      if (!reply) return;
+      const prev = tutorHistory.get(threadId);
+      tutorHistory.save({
+        id: threadId,
+        anchor,
+        title: threadTitle,
+        messages: [...next, { role: "assistant", content: reply }],
+        shown: shownNext,
+        model: settings.model,
+        createdAt: prev?.createdAt ?? Date.now(),
+        updatedAt: Date.now(),
+      });
+    };
     try {
       await streamClaude({
         apiKey: settings.apiKey,
@@ -59,16 +86,20 @@ export function AskPanel({
         system: systemPrompt(),
         messages: next,
         signal: abort.current.signal,
-        onText: (chunk) =>
+        onText: (chunk) => {
+          reply += chunk;
           setThread((t) => {
             const copy = [...t];
             const last = copy[copy.length - 1];
             copy[copy.length - 1] = { ...last, content: last.content + chunk };
             return copy;
-          }),
+          });
+        },
       });
+      persist();
     } catch (e) {
-      if ((e as Error).name !== "AbortError") {
+      if ((e as Error).name === "AbortError") persist(); // keep what arrived before Stop
+      else {
         setError((e as Error).message);
         // drop the failed turn so the user can retry
         setThread(next.slice(0, -1));
@@ -92,6 +123,20 @@ export function AskPanel({
         </p>
         <div className="flex items-center gap-3">
           {settings.apiKey && <span className="text-xs text-ink-faint">{modelLabel}</span>}
+          {thread.length > 0 && !streaming && (
+            <button
+              type="button"
+              onClick={() => {
+                tutorHistory.remove(threadId);
+                setThread([]);
+                setShown([]);
+                setError(null);
+              }}
+              className="rounded-md px-2 py-0.5 text-xs text-ink-faint hover:bg-subtle hover:text-ink"
+            >
+              New thread
+            </button>
+          )}
           <button type="button" onClick={onClose} aria-label="Close" className="rounded-md px-2 py-0.5 text-ink-faint hover:bg-subtle hover:text-ink">
             ✕
           </button>
