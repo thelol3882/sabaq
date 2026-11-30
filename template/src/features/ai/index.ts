@@ -7,3 +7,4 @@ export { useTutorHistory, tutorHistory, blockThreadId, sectionThreadId, question
 export { TutorHistory } from "./components/TutorHistory";
 export { Markdown } from "./components/Markdown";
 export { useAiSettings } from "./lib/settings";
+export { useAllQuestionRefs, useGeneratedSets, generatedStore } from "./lib/generated";
