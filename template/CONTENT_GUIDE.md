@@ -75,6 +75,7 @@ Prefer the diagram kit (`import { Timeline, BarChart, Flow, Tree } from "@/visua
 | `SequenceDiagram` | Protocols and message flows: TLS, Kerberos, Diffie–Hellman, MITM |
 | `Layers` | Stacked levels with allowed/denied arrows: Bell–LaPadula, Biba, protection rings, network stacks |
 | `RiskMatrix` | Likelihood × impact with plotted risks |
+| `Cladogram` | Cladograms with shared-derived traits marked on the branch where they evolved, clade brackets on top, ancestral traits at the root |
 | `Diagram` | Any boxes-and-arrows on a grid, with ⊕, key, database and document shapes: cipher modes, sign/verify, PKI, architectures |
 
 For anything else, write a one-off component in `visuals/`. Follow these rules:
@@ -104,6 +105,8 @@ The exact rules are in `src/course.config.ts → rules`, and the validator enfor
   - `order`: put 3–8 steps in sequence (`items` in the correct order; the app shuffles).
   - `calc`: numeric answer with optional `tolerance` and `unit`, plus a step-by-step `solution`. **Run the numbers in code** before writing them.
   - `spot`: click the faulty line(s) in ≤25 lines of code (`lines` are 1-based).
+  - `tfFix`: true/false **with correction**. When false, exactly ONE key term is wrong; give `correction` (the fixed statement) and `fixKeys` (the corrected term + synonyms, none of which may appear in the false statement). Graded automatically.
+- If the exam uses a fixed set of formats, the course lists them in `course.config.ts → examTypes`; Mixed practice and AI quizzes then use only those, so write plenty of them.
 - Each question tests one idea the lesson taught. Nothing else.
 - `explanation` says why the answer is right in 1–3 sentences. `trap` says which distractor is tempting and why. `ref` gives the source.
 - Distractors must be plausible look-alikes from the same topic.

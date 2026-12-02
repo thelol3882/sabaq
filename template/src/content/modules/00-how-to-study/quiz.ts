@@ -121,4 +121,14 @@ export const quiz: Question[] = [
     ref: REF,
     tags: ["weak-spot"],
   },
+  {
+    id: "tf-fix-streak",
+    type: "tfFix",
+    prompt: "A question leaves Review after **one** correct answer.",
+    answer: false,
+    correction: "A question leaves Review after **two** correct answers in a row.",
+    fixKeys: ["two", "2", "twice"],
+    explanation: "Two in a row filters out lucky guesses.",
+    ref: "Learning-design notes",
+  },
 ];

@@ -18,8 +18,8 @@ Everything else is shared building blocks:
 |---|---|
 | `template/` | the app: Next.js static export, plug-in registries, progress store, quiz runner, review, practice |
 | `template/src/blocks/` | lesson block kinds: bigIdea, prose, chain, analogy, hooks, table, compare, traps, keyPoints, visual, code, formula, worked, video |
-| `template/src/questions/` | question types: mc, select, tf, match, fill, short, order, calc, spot |
-| `template/src/visual-kit/` | data-driven SVG figures: Timeline, BarChart, Flow, Tree (+ attack-tree gates), SequenceDiagram, Layers, RiskMatrix, Diagram |
+| `template/src/questions/` | question types: mc, select, tf, tfFix (true/false with correction), match, fill, short, order, calc, spot |
+| `template/src/visual-kit/` | data-driven SVG figures: Timeline, BarChart, Flow, Tree (+ attack-tree gates), SequenceDiagram, Layers, RiskMatrix, Diagram, Cladogram |
 | `template/src/media/` | the study video player (clip, chapters, speed) for YouTube or local files |
 | `template/src/features/ai/` | ✦ AI tutor on every block, section and quiz answer, saved tutor history, and AI-generated quizzes per module, using the learner's own Claude API key |
 | `template/src/content/modules/00-how-to-study/` | demo module with the core blocks and question types; the reference for authors (the examples show the rest) |
@@ -40,7 +40,7 @@ Collect these, and ask only for what is missing:
 - **Student**: what they already know, how they learn (mechanisms vs facts, languages for memory hooks), past quiz mistakes (weak spots), and the exam date.
 - **Course config**: code, title, a storage key unique to the course, and the `ai` tutor section (learner profile, analogy domain, exam notes, language).
 
-Adapt `course.config.ts → rules` to the exam. For example, if the exam has no short answers, set `minPerType: {}`.
+Adapt `course.config.ts → rules` to the exam, and set `examTypes` to the exam's exact formats so Mixed practice and AI quizzes match it. For example, if the exam has no short answers, set `minPerType: {}`. When the instructor announces or changes the format late, update `examTypes` and convert questions (e.g. `tf` → `tfFix` keeping their ids, so progress survives).
 
 ### 1. Knowledge base: parallel agents, one per source
 - Follow `references/kb-spec.md`, one agent per PDF, using the brief from `references/agent-briefs.md`.
