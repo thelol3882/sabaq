@@ -47,9 +47,16 @@ export function VideoPlayer({
   const clipEnd = end ?? dur;
   const clipLen = Math.max(1, clipEnd - start);
 
-  // mount the engine
+  // Identity of the video. The effect depends on this string, not on the `source` object,
+  // because parents create a new object on every render; depending on the object would
+  // destroy and re-create the YouTube player each time the lesson page re-renders.
+  const sourceKey = source.kind === "youtube" ? `yt:${source.id}` : `file:${source.src}`;
+
+  // mount the engine (once per video)
   useEffect(() => {
     let cancelled = false;
+    setReady(false);
+    setStarted(false);
     if (source.kind === "file" && videoEl.current) {
       engine.current = html5Engine(videoEl.current);
       const v = videoEl.current;
@@ -61,11 +68,17 @@ export function VideoPlayer({
       if (v.readyState >= 1) onMeta();
       else v.addEventListener("loadedmetadata", onMeta, { once: true });
     }
-    if (source.kind === "youtube" && ytHost.current) {
+    const container = ytHost.current;
+    if (source.kind === "youtube" && container) {
+      // exactly one player element in the frame: the API replaces `host` with its iframe
+      container.replaceChildren();
       const host = document.createElement("div");
-      ytHost.current.appendChild(host);
+      container.appendChild(host);
       youtubeEngine(host, source.id, start).then((e) => {
-        if (cancelled) return e.destroy();
+        if (cancelled) {
+          e.destroy();
+          return;
+        }
         engine.current = e;
         setDur(e.duration());
         setReady(true);
@@ -75,8 +88,10 @@ export function VideoPlayer({
       cancelled = true;
       engine.current?.destroy();
       engine.current = null;
+      container?.replaceChildren();
     };
-  }, [source, start]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sourceKey stands in for `source`
+  }, [sourceKey, start]);
 
   // poll time (works for both engines), stop at clip end
   useEffect(() => {
@@ -148,7 +163,7 @@ export function VideoPlayer({
         {source.kind === "file" ? (
           <video ref={videoEl} src={source.src} poster={source.poster} preload="metadata" playsInline className="h-full w-full" onClick={toggle} />
         ) : (
-          <div ref={ytHost} className="h-full w-full [&>div]:h-full [&_iframe]:h-full [&_iframe]:w-full" />
+          <div ref={ytHost} className="absolute inset-0 [&>*]:absolute [&>*]:inset-0 [&>*]:h-full [&>*]:w-full" />
         )}
         {/* click layer for YouTube so clicks go to our controls, not the iframe */}
         {source.kind === "youtube" && started && <button type="button" aria-label={playing ? "Pause" : "Play"} onClick={toggle} className="absolute inset-0" />}
