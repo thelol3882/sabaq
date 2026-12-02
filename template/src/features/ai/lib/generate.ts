@@ -6,6 +6,7 @@ import { getQuestionPlugin, questionPlugins, type QuestionType } from "@/questio
 import { streamClaude } from "./claude";
 import { aiConfig } from "./config";
 import { toText } from "./context";
+import { examTypes } from "@/shared/lib/exam-types";
 
 /** JSON shape per question type, shown to the model. Only the types the module already uses are offered. */
 const SHAPES: Record<QuestionType, string> = {
@@ -17,6 +18,7 @@ const SHAPES: Record<QuestionType, string> = {
   short: '{"type":"short","prompt":"In one sentence, …","modelAnswer":"<ONE sentence>","mustContain":["<2–4 key ideas the answer must include>"]}',
   order: '{"type":"order","prompt":"Put … in order.","items":["<3–8 steps in the CORRECT order>"]}',
   calc: '{"type":"calc","prompt":"…","answer":<number>,"tolerance":<optional number>,"unit":"<optional>","solution":["<step>","<step>"]}  (compute carefully; small numbers)',
+  tfFix: '{"type":"tfFix","prompt":"<a statement; when false, make ONE key term wrong>","answer":true|false,"correction":"<the corrected statement, only when false>","fixKeys":["<the corrected term>","<accepted synonym>"]}  (about half false; fixKeys must NOT appear in the false statement)',
   spot: '{"type":"spot","prompt":"Click the line that …","lang":"python","code":"<≤15 lines, \\n separated>","lines":[<1-based faulty line numbers>]}',
 };
 
@@ -104,6 +106,7 @@ export function validateGenerated(raw: string, setId: string, allowed: QuestionT
       if (q.type === "order" && !Array.isArray(q.items)) throw new Error("order");
       if (q.type === "calc" && (typeof q.answer !== "number" || !Array.isArray(q.solution))) throw new Error("calc");
       if (q.type === "spot" && (typeof q.code !== "string" || !Array.isArray(q.lines))) throw new Error("spot");
+      if (q.type === "tfFix" && (typeof q.answer !== "boolean" || (!q.answer && (!Array.isArray(q.fixKeys) || typeof q.correction !== "string")))) throw new Error("tfFix");
       const errors = getQuestionPlugin(q.type).validate?.(q)?.errors ?? [];
       if (errors.length) throw new Error(errors.join("; "));
       out.push({ ...q, id: `ai-${setId}-${i}`, ref: typeof q.ref === "string" && q.ref ? q.ref : "AI · from the lesson", tags: ["ai"] } as Question);
@@ -116,8 +119,9 @@ export function validateGenerated(raw: string, setId: string, allowed: QuestionT
 
 /** Generate one set. Resolves with the validated questions (invalid ones dropped). */
 export async function generateQuestions(o: GenerateOptions, setId: string): Promise<{ questions: Question[]; dropped: number }> {
+  // exam formats if the course declares them, otherwise the types this module already uses
   const used = [...new Set(o.module.quiz.map((q) => q.type))] as QuestionType[];
-  const types = used.length ? used : (["mc", "select", "tf", "match", "fill", "short"] as QuestionType[]);
+  const types = examTypes.length ? examTypes : used.length ? used : (["mc", "select", "tf", "match", "fill", "short"] as QuestionType[]);
   const { system, user } = buildPrompt(o, types);
   let raw = "";
   await streamClaude({

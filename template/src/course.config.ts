@@ -10,6 +10,11 @@ export const course = {
   description: "Lessons and retrieval-practice quizzes for the final exam.",
   /** localStorage key. Change it per course so progress from different courses never mixes. */
   storageKey: "course101.progress.v1",
+  /**
+   * Question types the real exam uses. Mixed practice and AI quizzes use only these;
+   * module quizzes can use more as learning tools. Empty = all types.
+   */
+  examTypes: [] as string[],
   /** Number of questions in a mixed-practice session. */
   practiceSize: 20,
   /** A question leaves Review after this many correct answers in a row. */
