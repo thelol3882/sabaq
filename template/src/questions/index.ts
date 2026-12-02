@@ -14,6 +14,7 @@ import { short, type ShortAnswerQuestion } from "./short";
 import { order, type OrderQuestion } from "./order";
 import { calc, type CalcQuestion } from "./calc";
 import { spot, type SpotQuestion } from "./spot";
+import { tfFix, type TfFixQuestion } from "./tfFix";
 
 export type Question =
   | McQuestion
@@ -24,7 +25,8 @@ export type Question =
   | ShortAnswerQuestion
   | OrderQuestion
   | CalcQuestion
-  | SpotQuestion;
+  | SpotQuestion
+  | TfFixQuestion;
 
 export type QuestionType = Question["type"];
 
@@ -38,6 +40,7 @@ export const questionPlugins = {
   order,
   calc,
   spot,
+  tfFix,
 } satisfies { [T in QuestionType]: QuestionPlugin<Extract<Question, { type: T }>, any> };
 
 /** Loosely typed accessor for generic code (runner, validator). Responses are opaque there. */
@@ -56,4 +59,5 @@ export type {
   OrderQuestion,
   CalcQuestion,
   SpotQuestion,
+  TfFixQuestion,
 };
