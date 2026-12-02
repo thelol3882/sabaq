@@ -123,7 +123,11 @@ export function QuizRunner({ items, scoreModuleId, title, backHref, showModule, 
       const p = plugin(current);
       if (!Number.isInteger(n) || n < 1 || !p.onNumberKey) return;
       const r = p.onNumberKey(current.question, response, n);
-      if (r !== null) setResponse(r);
+      if (r !== null) {
+        // the key picked an answer: don't let it also type into an input that opens now
+        e.preventDefault();
+        setResponse(r);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
