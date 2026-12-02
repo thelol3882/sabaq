@@ -13,4 +13,5 @@ export { SequenceDiagram, type SeqActor, type SeqStep } from "./SequenceDiagram"
 export { Layers, type Layer, type LayerArrow } from "./Layers";
 export { RiskMatrix, type RiskItem } from "./RiskMatrix";
 export { Diagram, type DNode, type DEdge } from "./Diagram";
+export { Cladogram, type CladeNode } from "./Cladogram";
 export { fill, stroke, ink, textWidth, type Tone } from "./tokens";
