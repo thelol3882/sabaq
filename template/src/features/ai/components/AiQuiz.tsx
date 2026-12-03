@@ -49,6 +49,7 @@ export function AiQuiz({ moduleId }: { moduleId: string }) {
     [history, m.id],
   );
   const [focusWeak, setFocusWeak] = useState(true);
+  const [mcOnly, setMcOnly] = useState(false);
 
   if (!hydrated) return null;
 
@@ -72,6 +73,7 @@ export function AiQuiz({ moduleId }: { moduleId: string }) {
           avoid: [...m.quiz, ...sets.flatMap((s) => s.questions)].map((q) => q.prompt.replace(/\*\*/g, "")),
           signal: abort.current.signal,
           onProgress: setWritten,
+          onlyTypes: mcOnly ? ["mc"] : undefined,
         },
         setId,
       );
@@ -157,6 +159,25 @@ export function AiQuiz({ moduleId }: { moduleId: string }) {
                   )}
                 >
                   {c}
+                </button>
+              ))}
+            </div>
+            <p className="mt-5 text-[14px] font-medium text-ink">Question style</p>
+            <div className="mt-2 flex gap-2">
+              {[
+                { v: false, label: "Exam mix" },
+                { v: true, label: "Multiple choice only" },
+              ].map((o) => (
+                <button
+                  key={o.label}
+                  type="button"
+                  onClick={() => setMcOnly(o.v)}
+                  className={cn(
+                    "rounded-lg border px-4 py-2 text-[15px]",
+                    mcOnly === o.v ? "border-brand bg-brand-soft font-medium text-brand-strong" : "border-line-strong text-ink-soft hover:border-brand",
+                  )}
+                >
+                  {o.label}
                 </button>
               ))}
             </div>

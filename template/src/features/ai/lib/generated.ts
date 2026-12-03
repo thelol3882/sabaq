@@ -4,6 +4,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import { course } from "@/course.config";
 import { allQuestions } from "@/content/registry";
 import type { Question, QuestionRef } from "@/content/schema";
+import { mcPool } from "@/shared/lib/mc-pool";
 
 /** AI-generated quiz sets, saved per course in localStorage. */
 export interface GeneratedSet {
@@ -87,13 +88,15 @@ export function useGeneratedSets(): GeneratedSet[] {
 /** Course questions + every saved AI question. Use this where misses should reach Review. */
 export function useAllQuestionRefs(): QuestionRef[] {
   const sets = useGeneratedSets();
-  return useMemo(
-    () => [...allQuestions(), ...sets.flatMap((s) => s.questions.map((question) => ({ moduleId: s.moduleId, question })))],
-    [sets],
-  );
+  return useMemo(() => withDerived([...allQuestions(), ...sets.flatMap((s) => s.questions.map((question) => ({ moduleId: s.moduleId, question })))]), [sets]);
 }
 
 /** Non-hook version for one-off snapshots (e.g. freezing a Review session). */
 export function allQuestionRefsNow(): QuestionRef[] {
-  return [...allQuestions(), ...read().flatMap((s) => s.questions.map((question) => ({ moduleId: s.moduleId, question })))];
+  return withDerived([...allQuestions(), ...read().flatMap((s) => s.questions.map((question) => ({ moduleId: s.moduleId, question })))]);
+}
+
+/** Add multiple-choice versions derived from matching/ordering (ids contain "~") so their misses reach Review too. */
+function withDerived(refs: QuestionRef[]): QuestionRef[] {
+  return [...refs, ...mcPool(refs).filter((r) => r.question.id.includes("~"))];
 }

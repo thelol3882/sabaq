@@ -105,7 +105,7 @@ export function Sidebar() {
       <nav className={cn("space-y-0.5", open ? "px-3" : "flex flex-col items-center px-0")}>
         {navItem("/", "Overview", "overview")}
         {navItem("/review/", "Review weak spots", "review", weak)}
-        {navItem("/practice/", "Mixed exam practice", "practice")}
+        {navItem("/practice/", "Practice", "practice")}
         {navItem("/tutor/", "Tutor history", "tutor", tutorCount, "neutral")}
       </nav>
 

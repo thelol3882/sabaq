@@ -35,6 +35,8 @@ export interface GenerateOptions {
   avoid: string[];
   signal?: AbortSignal;
   onProgress?: (written: number) => void;
+  /** force these question types (e.g. ["mc"] for a multiple-choice-only quiz) */
+  onlyTypes?: QuestionType[];
 }
 
 function buildPrompt(o: GenerateOptions, types: QuestionType[]): { system: string; user: string } {
@@ -56,7 +58,9 @@ function buildPrompt(o: GenerateOptions, types: QuestionType[]): { system: strin
 
   const user = [
     `Write ${o.count} NEW questions for the module "${o.module.title}" (exam topic: "${o.module.examTopic}").`,
-    `Use a mix of these types (at least ${Math.min(types.length, Math.max(3, Math.ceil(o.count / 3)))} different ones): ${types.join(", ")}.`,
+    types.length === 1
+      ? `Every question must be of type ${types[0]}.`
+      : `Use a mix of these types (at least ${Math.min(types.length, Math.max(3, Math.ceil(o.count / 3)))} different ones): ${types.join(", ")}.`,
     "",
     "JSON shape per type (every question also needs \"explanation\", \"ref\" and optionally \"trap\"):",
     ...types.map((t) => `- ${SHAPES[t]}`),
@@ -121,7 +125,13 @@ export function validateGenerated(raw: string, setId: string, allowed: QuestionT
 export async function generateQuestions(o: GenerateOptions, setId: string): Promise<{ questions: Question[]; dropped: number }> {
   // exam formats if the course declares them, otherwise the types this module already uses
   const used = [...new Set(o.module.quiz.map((q) => q.type))] as QuestionType[];
-  const types = examTypes.length ? examTypes : used.length ? used : (["mc", "select", "tf", "match", "fill", "short"] as QuestionType[]);
+  const types = o.onlyTypes?.length
+    ? o.onlyTypes
+    : examTypes.length
+      ? examTypes
+      : used.length
+        ? used
+        : (["mc", "select", "tf", "match", "fill", "short"] as QuestionType[]);
   const { system, user } = buildPrompt(o, types);
   let raw = "";
   await streamClaude({

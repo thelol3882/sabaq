@@ -120,6 +120,9 @@ export function LessonView({ moduleId }: { moduleId: string }) {
           </p>
           <div className="mt-4 flex gap-3">
             <ButtonLink href={`/modules/${m.id}/quiz/`}>Start the quiz →</ButtonLink>
+            <ButtonLink href={`/practice/?format=mc&module=${m.id}`} variant="secondary">
+              Multiple-choice drill
+            </ButtonLink>
             <ButtonLink href={`/modules/${m.id}/ai/`} variant="secondary">
               ✦ New AI quiz
             </ButtonLink>

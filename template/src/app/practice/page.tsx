@@ -1,5 +1,5 @@
-import { MixedPractice } from "@/features/review/components/ReviewSession";
+import { PracticeSetup } from "@/features/review/components/PracticeSetup";
 
 export default function PracticePage() {
-  return <MixedPractice />;
+  return <PracticeSetup />;
 }
