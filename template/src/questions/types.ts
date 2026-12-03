@@ -48,6 +48,11 @@ export interface QuestionPlugin<Q extends { type: string }, R> {
   onNumberKey?(q: Q, r: R, n: number): R | null;
   /** Hint shown under the question while answering. */
   keyHint?: string;
+  /**
+   * Optional: turn this question into plain multiple-choice questions (for "multiple choice only"
+   * drills). Derived ids must be stable: `${q.id}~<n>`. Return [] when it can't be done well.
+   */
+  toMc?(q: Q): import("./mc").McQuestion[];
   /** Structural checks run by `npm run validate`. */
   validate?(q: Q): { errors?: string[]; warnings?: string[] };
 }

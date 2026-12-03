@@ -1,6 +1,7 @@
 import type { QuestionBase, QuestionPlugin } from "../types";
 import { RichText } from "@/shared/ui/RichText";
 import { cn } from "@/shared/lib/cn";
+import { buildOptions, stripEnd } from "../_shared/derive";
 
 /** Put the steps in the right order (handshakes, incident-response phases, algorithm steps). */
 export interface OrderQuestion extends QuestionBase {
@@ -89,6 +90,16 @@ export const order: QuestionPlugin<OrderQuestion, R> = {
       )}
     </ol>
   ),
+  /** "Which comes first?" and "Which comes last?" over the items. */
+  toMc: (q) => {
+    if (q.items.length < 3) return [];
+    const first = buildOptions(q.items[0], q.items, `${q.id}~first`);
+    const last = buildOptions(q.items[q.items.length - 1], q.items, `${q.id}~last`);
+    return [
+      { id: `${q.id}~first`, type: "mc" as const, prompt: `${stripEnd(q.prompt)}. Which comes **first**?`, ...first, explanation: q.explanation, ref: q.ref },
+      { id: `${q.id}~last`, type: "mc" as const, prompt: `${stripEnd(q.prompt)}. Which comes **last**?`, ...last, explanation: q.explanation, ref: q.ref },
+    ];
+  },
   validate: (q) => ({
     errors: q.items.length < 3 || q.items.length > 8 ? ["order needs 3–8 items"] : [],
   }),

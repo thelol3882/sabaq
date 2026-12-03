@@ -1,6 +1,7 @@
 import type { QuestionBase, QuestionPlugin } from "../types";
 import { RichText } from "@/shared/ui/RichText";
 import { cn } from "@/shared/lib/cn";
+import { buildOptions, stripEnd } from "../_shared/derive";
 
 export interface MatchingQuestion extends QuestionBase {
   type: "match";
@@ -12,6 +13,13 @@ export interface MatchingQuestion extends QuestionBase {
 type R = { choices: (number | null)[] };
 
 const plain = (s: string) => s.replace(/\*\*/g, "");
+
+/** "Match each technology to its period." + "Mousterian" → "Which period matches **Mousterian**?" */
+function rowPrompt(prompt: string, item: string): string {
+  const m = stripEnd(plain(prompt)).match(/^match (?:each |every |the )?(.+?) (?:to|with) (?:its |their |the |a |an )?(.+)$/i);
+  if (m && !/^(when|where|how|what|who|why|which)\b/i.test(m[2]) && !/\b(it|its|they|them|their)\b/i.test(m[2])) return `Which ${m[2]} matches **${item}**?`;
+  return `What matches **${item}**? (${stripEnd(plain(prompt))})`;
+}
 
 export const match: QuestionPlugin<MatchingQuestion, R> = {
   type: "match",
@@ -60,6 +68,22 @@ export const match: QuestionPlugin<MatchingQuestion, R> = {
       })}
     </div>
   ),
+  /** Each row becomes one question: "<prompt>: **left** → ?" with the right-hand items as options. */
+  toMc: (q) =>
+    q.right.length < 3
+      ? []
+      : q.left.map((l, i) => {
+          const { options, answer } = buildOptions(q.right[q.pairs[i]], q.right, `${q.id}~${i}`);
+          return {
+            id: `${q.id}~${i}`,
+            type: "mc" as const,
+            prompt: rowPrompt(q.prompt, l.replace(/\*\*/g, "")),
+            options,
+            answer,
+            explanation: q.explanation,
+            ref: q.ref,
+          };
+        }),
   validate: (q) => ({
     errors: [
       ...(q.left.length < 3 ? ["match needs ≥3 rows"] : []),

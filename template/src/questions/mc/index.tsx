@@ -35,6 +35,7 @@ export const mc: QuestionPlugin<McQuestion, R> = {
       ))}
     </div>
   ),
+  toMc: (q) => [q],
   validate: (q) => ({
     errors: [
       ...(q.options.length < 3 ? ["mc needs ≥3 options"] : []),

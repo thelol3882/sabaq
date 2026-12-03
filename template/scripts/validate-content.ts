@@ -61,7 +61,15 @@ function checkModule(m: StudyModule) {
       errors.push(`${at}: unknown question type "${q.type}"`);
       continue;
     }
-    collect(at, getQuestionPlugin(q.type).validate?.(q));
+    const plugin = getQuestionPlugin(q.type);
+    collect(at, plugin.validate?.(q));
+    // multiple-choice versions derived from this question (matching rows, "which comes first?")
+    const derived = plugin.toMc?.(q) ?? [];
+    for (const d of derived) {
+      if (d === q) continue;
+      if (qIds.has(d.id)) errors.push(`${m.id}: derived id "${d.id}" collides with a question id`);
+      collect(`${at} → mc ${d.id}`, getQuestionPlugin("mc").validate?.(d));
+    }
   }
 
   const count = m.quiz.length;
