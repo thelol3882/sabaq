@@ -18,7 +18,7 @@ Everything else is shared building blocks:
 |---|---|
 | `template/` | the app: Next.js static export, plug-in registries, progress store, quiz runner, review, practice |
 | `template/src/blocks/` | lesson block kinds: bigIdea, prose, chain, analogy, hooks, table, compare, traps, keyPoints, visual, code, formula, worked, video |
-| `template/src/questions/` | question types: mc, select, tf, tfFix (true/false with correction), match, fill, short, order, calc, spot |
+| `template/src/questions/` | question types: mc, select, tf, tfFix (true/false with correction), match, fill, short, order, calc, spot; matching and ordering also turn into multiple choice for drills (`toMc`) |
 | `template/src/visual-kit/` | data-driven SVG figures: Timeline, BarChart, Flow, Tree (+ attack-tree gates), SequenceDiagram, Layers, RiskMatrix, Diagram, Cladogram |
 | `template/src/media/` | the study video player (clip, chapters, speed) for YouTube or local files |
 | `template/src/features/ai/` | ✦ AI tutor on every block, section and quiz answer, saved tutor history, and AI-generated quizzes per module, using the learner's own Claude API key |

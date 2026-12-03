@@ -69,6 +69,9 @@ Dependency direction: `app → features → (content, blocks, questions, visual-
 ### AI tutor
 `features/ai/` is self-contained. `lib/context.ts` turns blocks and questions into text (functions such as figure components are dropped), builds the system prompt from `course.config.ts → ai`, and defines the quick prompts. `lib/claude.ts` is a fetch-based streaming client. `lib/history.ts` saves one thread per anchor (block, section or quiz question) in localStorage under `<storageKey>.tutor`, capped at 300 threads; `/tutor` lists them. `lib/generate.ts` writes new questions for a module (`/modules/[id]/ai`): it sends the lesson text, the existing prompts to avoid and the learner's weak spots, asks for JSON in the module's own question types, and keeps only items that pass the same plug-in validators as hand-written content. Sets live in `<storageKey>.aiquiz`; their misses reach Review via `useAllQuestionRefs()`, and "Flag as wrong" removes a question everywhere. To put the tutor somewhere new, render `<AskPanel title context prompts onClose />` and mark any page-level key handlers to ignore events from `[data-ai-panel]`.
 
+### Multiple-choice drills
+A question plug-in can implement `toMc(q)` to turn itself into plain multiple-choice questions (matching → one per row, ordering → "which comes first/last?"). `shared/lib/mc-pool.ts` collects native + derived ones for the **Practice** page's "Multiple choice only" format; derived ids are `<id>~<n>`, their misses reach Review, and the validator checks every derived question too.
+
 ### New page or feature
 Add it under `src/features/<name>/`, with a thin route in `src/app/` and a sidebar link in `features/navigation`.
 

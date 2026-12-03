@@ -23,6 +23,7 @@ Next.js static app  ──  read  →  quiz  →  feedback  →  review until 2-
 |---|---|
 | **Lessons** | 14 block kinds: big idea, logic chain, compare, table, traps, analogy, memory hooks, figures, code, formulas, worked examples, video… |
 | **Quizzes** | 9 types: MC, select-all, true/false, matching, fill-in, one-sentence short answer (self-graded), put-in-order, calculate, spot-the-line in code |
+| **Practice** | exam-format mix or multiple-choice-only drills (matching rows and ordering become extra multiple-choice questions), by module and length |
 | **Learning loop** | instant feedback with the trap explained · second chance at the end · Review until right twice in a row · mixed practice across modules |
 | **Figures** | diagram kit: Timeline, BarChart, Flow, Tree / attack tree, SequenceDiagram, Layers, RiskMatrix, Diagram, plus one-off SVG per module |
 | **Video** | own player for YouTube or local files: play only the useful clip, chapters with notes, speed, ±10 s |
