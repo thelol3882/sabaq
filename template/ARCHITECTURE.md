@@ -63,6 +63,9 @@ Dependency direction: `app → features → (content, blocks, questions, visual-
 1. Create `src/visual-kit/<Name>.tsx`. Make it data-driven, use `./tokens` for colours, and use viewBox width 680.
 2. Export it from `src/visual-kit/index.ts`, use it in `00-how-to-study` or an example course, and check it with `npm run shots`.
 
+### Blocks that talk to the tutor
+`src/blocks/ask-context.tsx` gives a block access to its own tutor thread: the lesson page provides `renderPanel` per block, and the image viewer uses it to open the tutor beside the picture. `AskPanel` takes `images` (URLs); `withImages` in `features/ai/lib/claude.ts` attaches them to the first message of each request (downscaled to ≤1568 px, cached), while the saved thread stays text-only.
+
 ### New video backend
 `src/media/engines.ts` defines `VideoEngine` (play, pause, seek, time, duration, setRate, playing, destroy). Implement it for the new source (Vimeo, HLS…), select it in `VideoPlayer`, and add a field to the `video` block. The control bar, chapters and clip logic stay as they are.
 

@@ -51,6 +51,7 @@ A good section mixes 2 to 5 blocks, e.g. `bigIdea` → `chain` → `visual` → 
 | `formula` | One formula with a symbol legend (Unicode: ᵉ ᵈ ⁻¹ ⊕ ≡) | 1–3 lines |
 | `worked` | An algorithm run on small numbers, step by step | 2–10 steps; pair with `calc` questions on other numbers |
 | `video` | A short clip in the app's player, with chapters | ≤8 min clip; see Videos below |
+| `image` | Real pictures: slides, specimens, sites, maps; 1–3 side by side, optional pins | see Images below |
 
 ### Memory hooks: strict style
 
@@ -95,6 +96,17 @@ Use a video only when it shows something text and a figure can't: an animation o
 - **Chapter times must be real.** Take them from the video's own chapters or a transcript page. If you can't get real times, use `start`/`end` and `watchFor` without chapters. Never guess timestamps.
 - `credit` is required for third-party videos.
 - Own recordings or downloads go in `public/videos/` and use `file: "/videos/name.mp4"`.
+
+## Images
+
+Use an `image` block for what a drawn figure can't give: a photo of the real object, a screenshot, a map, or a lecture slide's own diagram. Drawn figures explain a mechanism; images show the real thing the exam will picture.
+
+- Take them from the course's own material first: render a lecture slide with `pdftoppm -r 150 -png -f N -l N lecture.pdf out`, crop if the slide is mostly text, save as JPEG (quality ~85) in `public/slides/`.
+- **Look at every slide you use** and write `lookFor` from what is actually in it: 1–3 short points, the features the lesson names.
+- 2–3 images = a comparison (label each). `layout: "side"` puts one image next to its notes.
+- `pins` mark points by fraction of width/height (`x: 0.33, y: 0.53`). Place them from a gridded render, then check them in a screenshot. Readers can hide pin labels and test themselves.
+- Every picture opens in the full-screen viewer (zoom, pan, arrows, labels on/off), and the ✦ tutor receives the image itself, so `alt` must say what it shows.
+- Course slides and book figures stay in the course app. Never commit them to a public repo; examples use your own drawings or public-domain images.
 
 ## Quiz: 12–18 questions
 

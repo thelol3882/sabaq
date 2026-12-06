@@ -17,7 +17,7 @@ Everything else is shared building blocks:
 | Folder | What |
 |---|---|
 | `template/` | the app: Next.js static export, plug-in registries, progress store, quiz runner, review, practice |
-| `template/src/blocks/` | lesson block kinds: bigIdea, prose, chain, analogy, hooks, table, compare, traps, keyPoints, visual, code, formula, worked, video |
+| `template/src/blocks/` | lesson block kinds: bigIdea, prose, chain, analogy, hooks, table, compare, traps, keyPoints, visual, code, formula, worked, video, image |
 | `template/src/questions/` | question types: mc, select, tf, tfFix (true/false with correction), match, fill, short, order, calc, spot; matching and ordering also turn into multiple choice for drills (`toMc`) |
 | `template/src/visual-kit/` | data-driven SVG figures: Timeline, BarChart, Flow, Tree (+ attack-tree gates), SequenceDiagram, Layers, RiskMatrix, Diagram, Cladogram |
 | `template/src/media/` | the study video player (clip, chapters, speed) for YouTube or local files |
@@ -83,6 +83,13 @@ Add a `video` block only where moving pictures teach better than text: animation
 - Get **real** chapter times from the video's chapters or a transcript page. If you can't, use only `start`/`end` + `watchFor`. Never invent timestamps.
 - Clip to the useful part (≤8 min) and always add `credit`.
 - Tell the user which videos you added so they can check them; the sandbox can't play YouTube, so you can't watch them yourself.
+
+### Images from the lectures (when the course has slides)
+Photos, screenshots, maps and slide diagrams are often the point of a lecture. Add `image` blocks from the user's own slides:
+- Render contact sheets of each lecture (`pdftoppm -r 22`, then a numbered grid with PIL) and pick the slides that show real things or a key diagram.
+- Export picks at 150 dpi to `public/slides/l<lecture>-s<slide>.jpg`, crop text-heavy slides, write `lookFor` only from what you see.
+- Add `pins` where a reader should find a feature (placed from a gridded render, verified in a screenshot).
+- These files are the user's course material: keep them in the course app, never in the public skill repo.
 
 ### 5. Verify: do not skip
 1. `npm run check`: 0 errors across all modules.
