@@ -21,6 +21,8 @@ export const image: BlockPlugin<ImageBlock> = {
         if (!p.label.trim()) errors.push(`a pin on ${img.src} has no label`);
       }
     }
+    for (const img of b.images)
+      if ((img.pins?.length ?? 0) > 8) warnings.push(`${img.src} has ${img.pins!.length} pins: more than 8 crowds the picture, keep the ones the lesson names`);
     if (b.images.length > 1 && b.images.some((i) => !i.label)) warnings.push("label each image when showing several");
     return { errors, warnings };
   },

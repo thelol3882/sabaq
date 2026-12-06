@@ -69,8 +69,9 @@ function Tile({
             />
           )}
         </div>
-        <span className="pointer-events-none absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-ink/75 px-2.5 py-1 text-[12px] font-medium text-white opacity-0 backdrop-blur transition-opacity group-hover/tile:opacity-100 group-focus-visible/tile:opacity-100">
-          ⤢ Full screen
+        <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex h-7 items-center gap-1.5 rounded-full bg-ink/65 px-2 text-[12px] font-medium text-white backdrop-blur transition-all group-hover/tile:bg-ink/80 group-hover/tile:px-2.5">
+          <span aria-hidden>⤢</span>
+          <span className="hidden group-hover/tile:inline group-focus-visible/tile:inline">Full screen</span>
         </span>
       </div>
       {img.label && <p className="mt-2 text-center text-[14px] font-semibold text-ink">{img.label}</p>}
@@ -86,11 +87,11 @@ function Tile({
 function LookFor({ items }: { items: string[] }) {
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wider text-warn">Look for</p>
+      <p className="text-xs font-semibold uppercase tracking-wider text-ink-faint">Look for</p>
       <ul className="mt-1.5 space-y-1.5">
         {items.map((l, i) => (
           <li key={i} className="flex gap-2.5 text-[15px] leading-snug text-ink">
-            <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-warn" />
+            <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
             <span>
               <RichText text={l} />
             </span>
@@ -111,14 +112,14 @@ export function ImageView({ block }: { block: ImageBlock }) {
 
   return (
     <figure className="figure overflow-hidden rounded-xl border border-line bg-surface">
-      <div className="flex items-start justify-between gap-4 px-5 pt-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-ink-faint">
-            {block.images.length > 1 ? `Compare · ${block.images.length} images` : "Image"}
-          </p>
-          <h3 className="mt-0.5 text-[17px] font-semibold text-ink">{block.title}</h3>
-        </div>
-        <div className="flex shrink-0 items-center gap-2 pt-1">
+      <div className="flex items-baseline justify-between gap-4 px-5 pt-4">
+        <h3 className="text-[17px] font-semibold text-ink">
+          <span className="mr-2 text-xs font-semibold uppercase tracking-wider text-ink-faint">
+            {block.images.length > 1 ? `Compare ${block.images.length}` : "Image"}
+          </span>
+          {block.title}
+        </h3>
+        <div className="flex shrink-0 items-center gap-3">
           {hasPins && <TestToggle on={pins.testMode} onChange={pins.setMode} />}
           {block.ref && <span className="text-xs text-ink-faint">{block.ref}</span>}
         </div>
@@ -139,14 +140,15 @@ export function ImageView({ block }: { block: ImageBlock }) {
       ) : (
         <div className="px-5 pb-4 pt-3">
           {block.lookFor && (
-            <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1.5">
-              <span className="text-xs font-semibold uppercase tracking-wider text-warn">Look for</span>
+            <p className="mb-3 text-[15.5px] leading-relaxed text-ink">
+              <span className="font-semibold">Look for: </span>
               {block.lookFor.map((l, i) => (
-                <span key={i} className="rounded-full bg-warn-soft px-2.5 py-0.5 text-[14px] text-ink">
+                <span key={i}>
+                  {i > 0 && <span className="text-ink-faint"> · </span>}
                   <RichText text={l} />
                 </span>
               ))}
-            </div>
+            </p>
           )}
           <div className="grid gap-4" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
             {block.images.map((img, i) => (
