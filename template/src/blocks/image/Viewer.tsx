@@ -16,7 +16,8 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 /**
  * Full-screen image viewer: wheel / buttons / double-click to zoom, drag to pan, ← → between
  * images, labels on/off, "test yourself", native full screen, and the tutor in a side drawer.
- * Keys: Esc close · ← → images · + − 0 zoom · F full screen · L test mode · A ask.
+ * Keys: Esc close · ← → images (pan when zoomed) · + − 0 zoom · F full screen · L test mode · A ask.
+ * Follows the WAI-ARIA modal dialog pattern: focus moves in, Tab stays inside, focus returns to the opener.
  */
 export function Viewer({
   block,
@@ -38,7 +39,11 @@ export function Viewer({
   const [chips, setChips] = useState(true);
   const [hot, setHot] = useState<number | null>(null);
   const [isFs, setIsFs] = useState(false);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const root = useRef<HTMLDivElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  const backdrop = useRef<HTMLDivElement>(null);
+  const reduceMotion = useRef(false);
   const stage = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; px: number; py: number; moved: boolean } | null>(null);
 
@@ -54,6 +59,7 @@ export function Viewer({
       setIdx((i) => (i + d + block.images.length) % block.images.length);
       reset();
       setHot(null);
+      setStatus("loading");
     },
     [block.images.length, reset],
   );
@@ -79,17 +85,32 @@ export function Viewer({
     else root.current?.requestFullscreen?.().catch(() => {});
   }, []);
 
+  // open: lock the page, move focus inside; close: hand focus back to whatever opened the viewer
   useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    reduceMotion.current = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     const onFs = () => setIsFs(!!document.fullscreenElement);
     document.addEventListener("fullscreenchange", onFs);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    closeBtn.current?.focus();
     return () => {
       document.removeEventListener("fullscreenchange", onFs);
       document.body.style.overflow = prev;
       if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+      opener?.focus?.();
     };
   }, []);
+
+  // preload the neighbours so ← → never shows a half-loaded picture
+  useEffect(() => {
+    if (!many) return;
+    for (const d of [1, -1]) {
+      const n = block.images[(idx + d + block.images.length) % block.images.length];
+      const pre = new Image();
+      pre.src = n.src;
+    }
+  }, [idx, many, block.images]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -100,9 +121,29 @@ export function Viewer({
         else onClose();
         return;
       }
+      if (e.key === "Tab") {
+        // keep Tab inside the viewer (WAI-ARIA dialog pattern)
+        const f = root.current?.querySelectorAll<HTMLElement>('button:not([disabled]), [href], textarea, input, select, [tabindex]:not([tabindex="-1"])');
+        if (!f?.length) return;
+        const first = f[0];
+        const last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+        return;
+      }
       if (inPanel || e.metaKey || e.ctrlKey || e.altKey) return;
       const k = e.key.toLowerCase();
-      if (k === "arrowright" && many) go(1);
+      const step = 80;
+      if (zoom > 1 && k.startsWith("arrow")) {
+        const dx = k === "arrowleft" ? step : k === "arrowright" ? -step : 0;
+        const dy = k === "arrowup" ? step : k === "arrowdown" ? -step : 0;
+        setPan((p) => ({ x: p.x + dx, y: p.y + dy }));
+      } else if (k === "arrowright" && many) go(1);
       else if (k === "arrowleft" && many) go(-1);
       else if (k === "+" || k === "=") zoomTo(zoom * 1.4);
       else if (k === "-") zoomTo(zoom / 1.4);
@@ -181,7 +222,7 @@ export function Viewer({
               <span>✦</span> Ask about this
             </button>
           )}
-          <button type="button" className={iconBtn} onClick={onClose} aria-label="Close (Esc)" title="Close (Esc)">
+          <button ref={closeBtn} type="button" className={iconBtn} onClick={onClose} aria-label="Close (Esc)" title="Close (Esc)">
             ✕
           </button>
         </div>
@@ -203,8 +244,11 @@ export function Viewer({
             if (Math.abs(dx) + Math.abs(dy) > 3) d.moved = true;
             if (zoom > 1) setPan({ x: d.px + dx, y: d.py + dy });
           }}
-          onPointerUp={() => {
+          onPointerUp={(e) => {
+            const d = drag.current;
             drag.current = null;
+            // a plain click on the dark area around the picture closes the viewer
+            if (d && !d.moved && zoom === 1 && (e.target === backdrop.current || e.target === stage.current)) onClose();
           }}
           onDoubleClick={(e) => {
             const { cx, cy } = fromCentre(e.clientX, e.clientY);
@@ -212,10 +256,10 @@ export function Viewer({
             else zoomTo(2.5, cx, cy);
           }}
         >
-          <div className="absolute inset-0 flex items-center justify-center p-6">
+          <div ref={backdrop} className="absolute inset-0 flex items-center justify-center p-6">
             <div
               className="relative max-h-full max-w-full"
-              style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`, transition: drag.current ? "none" : "transform 120ms ease-out" }}
+              style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`, transition: drag.current || reduceMotion.current ? "none" : "transform 120ms ease-out" }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -223,6 +267,8 @@ export function Viewer({
                 src={img.src}
                 alt={img.alt}
                 draggable={false}
+                onLoad={() => setStatus("ready")}
+                onError={() => setStatus("error")}
                 className="block max-h-[calc(100vh-56px-48px-var(--strip,0px))] max-w-full rounded-md bg-white object-contain shadow-[0_20px_60px_-20px_rgba(0,0,0,0.6)]"
                 style={{ ["--strip" as string]: many || block.lookFor || block.caption ? "96px" : "0px" }}
               />
@@ -240,6 +286,16 @@ export function Viewer({
               )}
             </div>
           </div>
+
+          {status !== "ready" && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              {status === "loading" ? (
+                <span className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-white/80 motion-reduce:animate-none" aria-label="Loading image" />
+              ) : (
+                <p className="rounded-lg bg-black/60 px-4 py-3 text-[14px] text-white/85">Couldn’t load this image ({img.src}).</p>
+              )}
+            </div>
+          )}
 
           {many && (
             <>
@@ -259,7 +315,7 @@ export function Viewer({
           ) : null}
 
           {zoom === 1 && (
-            <p className="pointer-events-none absolute bottom-3 right-4 text-[12px] text-white/40">Scroll or double-click to zoom · drag to move</p>
+            <p className="pointer-events-none absolute bottom-3 right-4 text-[12px] text-white/40">Scroll or double-click to zoom · drag to move · click outside to close</p>
           )}
         </div>
 
@@ -273,6 +329,7 @@ export function Viewer({
                     key={im.src}
                     type="button"
                     onClick={() => {
+                      if (i !== idx) setStatus("loading");
                       setIdx(i);
                       reset();
                     }}
