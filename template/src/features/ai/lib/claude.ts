@@ -10,6 +10,53 @@ export interface ChatMessage {
   content: string;
 }
 
+/** What the API accepts: plain text, or text plus images (sent with the first message about a picture). */
+export type ContentPart =
+  | { type: "text"; text: string }
+  | { type: "image"; source: { type: "base64"; media_type: string; data: string } };
+export interface ApiMessage {
+  role: "user" | "assistant";
+  content: string | ContentPart[];
+}
+
+const imageCache = new Map<string, Promise<ContentPart>>();
+const MAX_EDGE = 1568; // larger images are downscaled by the API anyway; shrinking first saves tokens
+
+/** Load a same-origin image and turn it into a base64 image part (downscaled to ≤1568px). */
+function loadImagePart(url: string): Promise<ContentPart> {
+  let p = imageCache.get(url);
+  if (!p) {
+    p = (async () => {
+      const blob = await (await fetch(url)).blob();
+      const bitmap = await createImageBitmap(blob);
+      const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      const ctx = canvas.getContext("2d")!;
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
+      return { type: "image", source: { type: "base64", media_type: "image/jpeg", data: dataUrl.split(",")[1] } } as ContentPart;
+    })();
+    p.catch(() => imageCache.delete(url));
+    imageCache.set(url, p);
+  }
+  return p;
+}
+
+/**
+ * Attach images to the first user message of a thread. Threads are stored as text only
+ * (images would fill localStorage), so the pictures are re-attached on every request.
+ */
+export async function withImages(messages: ChatMessage[], urls?: string[]): Promise<ApiMessage[]> {
+  if (!urls?.length || !messages.length) return messages;
+  const parts = await Promise.all(urls.map(loadImagePart));
+  const [first, ...rest] = messages;
+  return [{ role: first.role, content: [...parts, { type: "text", text: first.content }] }, ...rest];
+}
+
 export class ClaudeError extends Error {
   constructor(
     message: string,
@@ -23,7 +70,7 @@ export async function streamClaude(opts: {
   apiKey: string;
   model: string;
   system: string;
-  messages: ChatMessage[];
+  messages: ApiMessage[];
   maxTokens?: number;
   signal?: AbortSignal;
   onText: (chunk: string) => void;

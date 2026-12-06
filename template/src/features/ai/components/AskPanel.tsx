@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/shared/lib/cn";
 import { MODELS } from "../lib/config";
 import { useAiSettings } from "../lib/settings";
-import { streamClaude, type ChatMessage } from "../lib/claude";
+import { streamClaude, withImages, type ChatMessage } from "../lib/claude";
 import { systemPrompt, type QuickPrompt } from "../lib/context";
 import { AiSettingsForm } from "./AiSettingsForm";
 import { tutorHistory, type ThreadAnchor } from "../lib/history";
@@ -26,6 +26,7 @@ export function AskPanel({
   threadId,
   threadTitle,
   anchor,
+  images,
 }: {
   title: string;
   context: string;
@@ -36,6 +37,8 @@ export function AskPanel({
   /** what this thread is about, shown in Tutor history */
   threadTitle: string;
   anchor: ThreadAnchor;
+  /** image URLs the tutor should see (attached to the first message of the thread) */
+  images?: string[];
 }) {
   const settings = useAiSettings();
   const saved = tutorHistory.get(threadId);
@@ -84,7 +87,7 @@ export function AskPanel({
         apiKey: settings.apiKey,
         model: settings.model,
         system: systemPrompt(),
-        messages: next,
+        messages: await withImages(next, images),
         signal: abort.current.signal,
         onText: (chunk) => {
           reply += chunk;
@@ -213,7 +216,7 @@ export function AskPanel({
                 </button>
               )}
             </div>
-            <p className="mt-2 text-xs text-ink-faint">The tutor only sees this part of the lesson. Check anything that matters against your slides.</p>
+            <p className="mt-2 text-xs text-ink-faint">{images?.length ? "The tutor sees this picture and this part of the lesson." : "The tutor only sees this part of the lesson."} Check anything that matters against your slides.</p>
           </>
         )}
       </div>

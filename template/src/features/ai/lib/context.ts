@@ -94,6 +94,13 @@ export const blockPrompts = (): QuickPrompt[] => [
   { label: "Quiz me", prompt: "Quiz me on this with one exam-style question. Wait for my answer." },
 ];
 
+export const imagePrompts = (): QuickPrompt[] => [
+  { label: "What am I looking at?", prompt: "Walk me through this picture: what it shows and which parts matter for the exam." },
+  { label: "Point out the key features", prompt: "Point out the features in this picture that the lesson talks about, and say where in the picture each one is." },
+  { label: "Compare them", prompt: "Compare what is shown in this picture side by side: what is different, and why does it matter?" },
+  { label: "Quiz me on the picture", prompt: "Quiz me with one exam-style question about what this picture shows. Wait for my answer." },
+];
+
 export const questionPrompts = (correct: boolean): QuickPrompt[] => [
   correct
     ? { label: "Why is this right?", prompt: "I got it right, but explain why the answer is right and why each other option is wrong." }

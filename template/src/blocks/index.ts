@@ -19,6 +19,7 @@ import { code, type CodeBlock } from "./code";
 import { formula, type FormulaBlock } from "./formula";
 import { worked, type WorkedBlock } from "./worked";
 import { video, type VideoBlock } from "./video";
+import { image, type ImageBlock } from "./image";
 
 export type Block =
   | BigIdeaBlock
@@ -34,7 +35,8 @@ export type Block =
   | CodeBlock
   | FormulaBlock
   | WorkedBlock
-  | VideoBlock;
+  | VideoBlock
+  | ImageBlock;
 
 export type BlockKind = Block["kind"];
 
@@ -54,6 +56,7 @@ export const blockPlugins = {
   formula,
   worked,
   video,
+  image,
 } satisfies { [K in BlockKind]: BlockPlugin<Extract<Block, { kind: K }>> };
 
 export function getBlockPlugin<K extends BlockKind>(kind: K): BlockPlugin<Extract<Block, { kind: K }>> {

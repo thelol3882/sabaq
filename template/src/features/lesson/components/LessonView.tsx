@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { getModule } from "@/content/registry";
 import { BlockRenderer } from "./BlockRenderer";
+import { BlockAskContext } from "@/blocks/ask-context";
 import { progressStore } from "@/features/progress/lib/progress-store";
 import { useModuleProgress, useHydrated } from "@/features/progress/hooks";
 import { Button, ButtonLink } from "@/shared/ui/Button";
@@ -14,6 +15,7 @@ import {
   AskPanel,
   blockContext,
   blockPrompts,
+  imagePrompts,
   blockThreadId,
   blockTitle,
   sectionContext,
@@ -63,24 +65,29 @@ export function LessonView({ moduleId }: { moduleId: string }) {
                     const key = `${s.id}:${j}`;
                     const tid = blockThreadId(m.id, s.id, j);
                     const domId = `${s.id}--b${j}`;
+                    const imgs = b.kind === "image" ? b.images.map((im) => im.src) : undefined;
+                    const panel = ({ onClose, className }: { onClose: () => void; className?: string }) => (
+                      <AskPanel
+                        className={className}
+                        title={imgs ? "Ask about this picture" : "Ask about this"}
+                        context={blockContext(m, s, b)}
+                        prompts={imgs ? imagePrompts() : blockPrompts()}
+                        onClose={onClose}
+                        threadId={tid}
+                        threadTitle={blockTitle(b)}
+                        anchor={{ moduleId: m.id, sectionId: s.id, targetId: domId }}
+                        images={imgs}
+                      />
+                    );
                     return (
                       <div key={j} id={domId} className="group relative scroll-mt-8">
                         <div className="absolute -left-12 top-0 z-10">
                           <AskButton iconOnly reveal marked={hydrated && !!history[tid]} active={asking === key} onClick={() => toggle(key)} />
                         </div>
-                        <BlockRenderer block={b} />
-                        {asking === key && (
-                          <AskPanel
-                            className="mt-3"
-                            title="Ask about this"
-                            context={blockContext(m, s, b)}
-                            prompts={blockPrompts()}
-                            onClose={() => setAsking(null)}
-                            threadId={tid}
-                            threadTitle={blockTitle(b)}
-                            anchor={{ moduleId: m.id, sectionId: s.id, targetId: domId }}
-                          />
-                        )}
+                        <BlockAskContext.Provider value={{ renderPanel: panel }}>
+                          <BlockRenderer block={b} />
+                        </BlockAskContext.Provider>
+                        {asking === key && panel({ onClose: () => setAsking(null), className: "mt-3" })}
                       </div>
                     );
                   })}

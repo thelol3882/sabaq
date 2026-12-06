@@ -12,6 +12,8 @@ import { getBlockPlugin, type Block } from "../src/blocks";
 import { getQuestionPlugin, questionPlugins } from "../src/questions";
 import type { StudyModule } from "../src/content/schema";
 import { course } from "../src/course.config";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 
 const only = process.argv[2];
 const errors: string[] = [];
@@ -42,11 +44,14 @@ function checkModule(m: StudyModule) {
       const plugin = getBlockPlugin(b.kind) as unknown as { validate?: (b: Block) => { errors?: string[]; warnings?: string[] } };
       if (!plugin) errors.push(`${at}: unknown block kind "${(b as { kind: string }).kind}"`);
       else collect(`${at} [${b.kind}]`, plugin.validate?.(b));
+      if (b.kind === "image")
+        for (const img of b.images)
+          if (img.src.startsWith("/") && !existsSync(join("public", img.src))) errors.push(`${at} [image]: file public${img.src} not found`);
     }
   }
   if (m.sections.length < R.minSections) errors.push(`${m.id}: ready module needs ≥${R.minSections} sections`);
-  if (R.requireVisual && !m.sections.some((s) => s.blocks.some((b) => b.kind === "visual")))
-    warnings.push(`${m.id}: no visual block — add at least one figure`);
+  if (R.requireVisual && !m.sections.some((s) => s.blocks.some((b) => b.kind === "visual" || b.kind === "image")))
+    warnings.push(`${m.id}: no figure — add a visual or image block`);
 
   const qIds = new Set<string>();
   for (const q of m.quiz) {
