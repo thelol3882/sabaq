@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.svg">
+  <img src="docs/banner-light.svg" width="100%" alt="sabaq (сабақ, sah-BAHK): Kazakh for lesson">
+</picture>
+
 <h1 align="center">sabaq</h1>
 <p align="center"><b>сабақ</b> — "lesson" in Kazakh<br/>
 A Claude skill that turns course materials into a desktop study app: lessons with figures, retrieval-practice quizzes, a review queue and mixed exam practice.</p>
